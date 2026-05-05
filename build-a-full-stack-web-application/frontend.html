@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Academic Dashboard</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+    :root {
+      --bg: #f5f8fc;
+      --panel: #ffffff;
+      --panel-soft: #f8fbff;
+      --line: #e4ecf5;
+      --text: #172033;
+      --muted: #6b778c;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #f59e0b;
+      --shadow: 0 18px 45px rgba(27, 55, 100, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", Arial, Helvetica, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 26px 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .logo {
+      align-items: center;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .logo-mark {
+      align-items: center;
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      border-radius: 8px;
+      display: flex;
+      font-weight: 800;
+      height: 42px;
+      justify-content: center;
+      width: 42px;
+    }
+
+    .logo h1 {
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .logo p {
+      color: #94a3b8;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .nav-label {
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      margin: 24px 0 10px;
+      text-transform: uppercase;
+    }
+
+    .nav-link {
+      align-items: center;
+      border-radius: 8px;
+      color: #cbd5e1;
+      display: flex;
+      font-size: 14px;
+      font-weight: 700;
+      gap: 10px;
+      padding: 11px 12px;
+      text-decoration: none;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: rgba(37, 99, 235, 0.18);
+      color: #ffffff;
+    }
+
+    .main {
+      padding: 28px;
+    }
+
+    .topbar {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .topbar h2 {
+      font-size: 30px;
+      letter-spacing: 0;
+      margin-top: 3px;
+    }
+
+    .topbar p {
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .status-chip {
+      background: #eaf2ff;
+      border: 1px solid #cfe0ff;
+      border-radius: 999px;
+      color: var(--blue-dark);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 14px;
+      white-space: nowrap;
+    }
+
+    .message {
+      border-radius: 8px;
+      display: none;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 18px;
+      padding: 13px 15px;
+    }
+
+    .message.success {
+      background: #e9f9ef;
+      border: 1px solid #bdeccc;
+      color: #166534;
+      display: block;
+    }
+
+    .message.error {
+      background: #fff0f0;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      display: block;
+    }
+
+    .summary-grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(5, 1fr);
+      margin-bottom: 22px;
+    }
+
+    .summary-card,
+    .section-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card {
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .summary-card::before {
+      background: var(--blue);
+      content: "";
+      height: 4px;
+      inset: 0 0 auto;
+      position: absolute;
+    }
+
+    .summary-card:nth-child(2)::before {
+      background: var(--green);
+    }
+
+    .summary-card:nth-child(3)::before {
+      background: #38bdf8;
+    }
+
+    .summary-card:nth-child(4)::before {
+      background: var(--amber);
+    }
+
+    .summary-card:nth-child(5)::before {
+      background: #8b5cf6;
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .summary-value {
+      color: var(--text);
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 9px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .section-card {
+      padding: 21px;
+    }
+
+    .section-card.wide {
+      grid-column: span 2;
+    }
+
+    .section-header {
+      align-items: flex-start;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-header h3 {
+      font-size: 20px;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .mini-stat {
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 10px;
+      white-space: nowrap;
+    }
+
+    .form-row {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr auto;
+      margin-bottom: 14px;
+    }
+
+    .three-inputs {
+      grid-template-columns: 1.2fr 0.8fr 0.8fr auto;
+    }
+
+    .student-form {
+      grid-template-columns: 1fr 1fr 0.8fr auto;
+    }
+
+    input {
+      background: #ffffff;
+      border: 1px solid #cfd9e6;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      padding: 11px 12px;
+      width: 100%;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 11px 14px;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      filter: brightness(0.96);
+      transform: translateY(-1px);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+    }
+
+    .btn-green {
+      background: var(--green);
+    }
+
+    .btn-red {
+      background: var(--red);
+    }
+
+    .btn-small {
+      font-size: 12px;
+      padding: 8px 10px;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .item {
+      align-items: center;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      padding: 13px 14px;
+    }
+
+    .item-title {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .item-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .badge {
+      border-radius: 999px;
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-left: 7px;
+      padding: 4px 9px;
+    }
+
+    .badge-good {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-low,
+    .badge-fail {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-neutral {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .topic-completed {
+      background: #effcf4;
+      border-color: #bbf7d0;
+    }
+
+    .topic-completed .item-title {
+      color: #15803d;
+      text-decoration: line-through;
+    }
+
+    .empty {
+      background: #fbfdff;
+      border: 1px dashed #b9c8dc;
+      border-radius: 8px;
+      color: var(--muted);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .marks-footer {
+      background: #eef6ff;
+      border: 1px solid #d8e9ff;
+      border-radius: 8px;
+      color: #174ea6;
+      font-weight: 800;
+      margin-top: 14px;
+      padding: 12px 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        height: auto;
+        position: static;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-card.wide {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .main {
+        padding: 20px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .summary-grid,
+      .form-row,
+      .three-inputs,
+      .student-form {
+        grid-template-columns: 1fr;
+      }
+
+      .item {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-mark">SA</div>
+        <div>
+          <h1>Smart Academic</h1>
+          <p>Student performance suite</p>
+        </div>
+      </div>
+
+      <div class="nav-label">Workspace</div>
+      <a class="nav-link active" href="#overview">Overview</a>
+      <!-- <a class="nav-link" href="#students">Students</a> -->
+      <a class="nav-link" href="#subjects">Subjects</a>
+      <a class="nav-link" href="#attendance">Attendance</a>
+      <a class="nav-link" href="#marks">Marks</a>
+      <a class="nav-link" href="#topics">Study Topics</a>
+    </aside>
+
+    <main class="main">
+      <section id="overview" class="topbar">
+        <div>
+          <div class="eyebrow">Academic Control Center</div>
+          <h2>Dashboard Overview</h2>
+          <p>Track student records, subjects, attendance, marks, and study progress from one clean interface.</p>
+        </div>
+        <div class="status-chip">MongoDB Connected Dashboard</div>
+      </section>
+
+      <div id="messageBox" class="message"></div>
+
+      <section class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-label">Total Students</div>
+          <div id="totalStudents" class="summary-value">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Total Subjects</div>
+          <div id="totalSubjects" class="summary-value">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Avg Attendance</div>
+          <div id="averageAttendance" class="summary-value">0%</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Average Marks</div>
+          <div id="averageMarks" class="summary-value">0</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Topics Done</div>
+          <div id="topicCompletion" class="summary-value">0%</div>
+        </div>
+      </section>
+
+      <section class="dashboard-grid">
+        <div id="students" class="section-card wide">
+          <div class="section-header">
+            <div>
+              <h3>Student Roster</h3>
+              <p>Add students like the starter dashboard, with MongoDB storage.</p>
+            </div>
+            <span id="studentCountBadge" class="mini-stat">0 students</span>
+          </div>
+          <div class="form-row student-form">
+            <input id="studentNameInput" type="text" placeholder="Student name">
+            <input id="studentCourseInput" type="text" placeholder="Course">
+            <input id="studentSemesterInput" type="text" placeholder="Semester">
+            <button class="btn-blue" onclick="addStudent()">Add Student</button>
+          </div>
+          <div id="studentsList" class="list"></div>
+        </div>
+
+        <div id="subjects" class="section-card">
+          <div class="section-header">
+            <div>
+              <h3>Subjects</h3>
+              <p>Create and manage academic subjects.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <input id="subjectInput" type="text" placeholder="Enter subject name">
+            <button class="btn-blue" onclick="addSubject()">Add Subject</button>
+          </div>
+          <div id="subjectsList" class="list"></div>
+        </div>
+
+        <div id="attendance" class="section-card">
+          <div class="section-header">
+            <div>
+              <h3>Attendance Tracker</h3>
+              <p>Calculate percentage and attendance status automatically.</p>
+            </div>
+          </div>
+          <div class="form-row three-inputs">
+            <input id="attendanceSubjectInput" type="text" placeholder="Subject name">
+            <input id="attendedInput" type="number" placeholder="Attended" min="0">
+            <input id="totalInput" type="number" placeholder="Total" min="1">
+            <button class="btn-green" onclick="addAttendance()">Add Attendance</button>
+          </div>
+          <div id="attendanceList" class="list"></div>
+        </div>
+
+        <div id="marks" class="section-card">
+          <div class="section-header">
+            <div>
+              <h3>Marks Management</h3>
+              <p>Store marks and calculate grade bands.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <input id="marksSubjectInput" type="text" placeholder="Subject name">
+            <input id="marksInput" type="number" placeholder="Marks" min="0" max="100">
+            <button class="btn-blue" onclick="addMarks()">Add Marks</button>
+          </div>
+          <div id="marksList" class="list"></div>
+          <div id="marksAverageBox" class="marks-footer">Average Marks: 0 | Grade: Fail</div>
+        </div>
+
+        <div id="topics" class="section-card">
+          <div class="section-header">
+            <div>
+              <h3>Study Topics</h3>
+              <p>Track pending and completed study work.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <input id="topicInput" type="text" placeholder="Enter study topic">
+            <button class="btn-green" onclick="addTopic()">Add Topic</button>
+          </div>
+          <div id="topicsList" class="list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    var studentsData = [];
+    var subjectsData = [];
+    var attendanceData = [];
+    var marksData = [];
+    var topicsData = [];
+
+    function showMessage(text, type) {
+      var messageBox = document.getElementById("messageBox");
+      messageBox.innerHTML = text;
+      messageBox.className = "message " + type;
+      messageBox.style.display = "block";
+
+      setTimeout(function () {
+        messageBox.style.display = "none";
+      }, 2500);
+    }
+
+    async function requestApi(url, options) {
+      var response = await fetch(url, options);
+      var data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Something went wrong");
+      }
+
+      return data;
+    }
+
+    function getGrade(marks) {
+      if (marks >= 80) return "A";
+      if (marks >= 60) return "B";
+      if (marks >= 40) return "C";
+      return "Fail";
+    }
+
+    async function addStudent() {
+      var nameInput = document.getElementById("studentNameInput");
+      var courseInput = document.getElementById("studentCourseInput");
+      var semesterInput = document.getElementById("studentSemesterInput");
+      var name = nameInput.value.trim();
+      var course = courseInput.value.trim();
+      var semester = semesterInput.value.trim();
+
+      if (name === "" || course === "") {
+        showMessage("Please enter student name and course.", "error");
+        return;
+      }
+
+      try {
+        await requestApi("/students", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: name, course: course, semester: semester })
+        });
+        nameInput.value = "";
+        courseInput.value = "";
+        semesterInput.value = "";
+        showMessage("Student added successfully.", "success");
+        loadAllData();
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    async function addSubject() {
+      var subjectInput = document.getElementById("subjectInput");
+      var name = subjectInput.value.trim();
+
+      if (name === "") {
+        showMessage("Please enter a subject name.", "error");
+        return;
+      }
+
+      try {
+        await requestApi("/addSubject", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: name })
+        });
+        subjectInput.value = "";
+        showMessage("Subject added successfully.", "success");
+        loadAllData();
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    async function deleteSubject(id) {
+      try {
+        await requestApi("/deleteSubject/" + id, { method: "DELETE" });
+        showMessage("Subject deleted successfully.", "success");
+        loadAllData();
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    async function addAttendance() {
+      var subjectName = document.getElementById("attendanceSubjectInput").value.trim();
+      var attendedText = document.getElementById("attendedInput").value;
+      var totalText = document.getElementById("totalInput").value;
+      var attended = Number(attendedText);
+      var total = Number(totalText);
+
+      if (subjectName === "" || attendedText === "" || totalText === "" || !Number.isFinite(attended) || !Number.isFinite(total)) {
+        showMessage("Please enter valid attendance details.", "error");
+        return;
+      }
+
+      if (attended < 0 || total <= 0 || attended > total) {
+        showMessage("Attended lectures must be between 0 and total lectures.", "error");
+        return;
+      }
+
+      try {
+        await requestApi("/addAttendance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subjectName: subjectName, attended: attended, total: total })
+        });
+        document.getElementById("attendanceSubjectInput").value = "";
+        document.getElementById("attendedInput").value = "";
+        document.getElementById("totalInput").value = "";
+        showMessage("Attendance added successfully.", "success");
+        loadAllData();
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    async function addMarks() {
+      var subjectName = document.getElementById("marksSubjectInput").value.trim();
+      var marksText = document.getElementById("marksInput").value;
+      var marks = Number(marksText);
+
+      if (subjectName === "" || marksText === "" || !Number.isFinite(marks)) {
+        showMessage("Please enter valid marks details.", "error");
+        return;
+      }
+
+      if (marks < 0 || marks > 100) {
+        showMessage("Marks must be between 0 and 100.", "error");
+        return;
+      }
+
+      try {
+        await requestApi("/addMarks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subjectName: subjectName, marks: marks })
+        });
+        document.getElementById("marksSubjectInput").value = "";
+        document.getElementById("marksInput").value = "";
+        showMessage("Marks added successfully.", "success");
+        loadAllData();
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    async function addTopic() {
+      var topicInput = document.getElementById("topicInput");
+      var title = topicInput.value.trim();
+
+      if (title === "") {
+        showMessage("Please enter a topic.", "error");
+        return;
+      }
+
+      try {
+        await requestApi("/addTopic", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: title })
+        });
+        topicInput.value = "";
+        showMessage("Topic added successfully.", "success");
+        loadAllData();
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    async function completeTopic(id) {
+      try {
+        await requestApi("/completeTopic/" + id, { method: "PUT" });
+        showMessage("Topic marked as completed.", "success");
+        loadAllData();
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    async function deleteTopic(id) {
+      try {
+        await requestApi("/deleteTopic/" + id, { method: "DELETE" });
+        showMessage("Topic deleted successfully.", "success");
+        loadAllData();
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    function displayStudents() {
+      var list = document.getElementById("studentsList");
+      var badge = document.getElementById("studentCountBadge");
+      var html = "";
+
+      badge.innerHTML = studentsData.length + " students";
+
+      if (studentsData.length === 0) {
+        list.innerHTML = '<div class="empty">No Data Available</div>';
+        return;
+      }
+
+      for (var i = 0; i < studentsData.length; i++) {
+        html += '<div class="item">';
+        html += '<div><div class="item-title">' + studentsData[i].name + '</div>';
+        html += '<div class="item-meta">' + studentsData[i].course + ' | Semester: ' + studentsData[i].semester + '</div></div>';
+        html += '<span class="badge badge-neutral">Student</span>';
+        html += '</div>';
+      }
+
+      list.innerHTML = html;
+    }
+
+    function displaySubjects() {
+      var list = document.getElementById("subjectsList");
+      var html = "";
+
+      if (subjectsData.length === 0) {
+        list.innerHTML = '<div class="empty">No Data Available</div>';
+        return;
+      }
+
+      for (var i = 0; i < subjectsData.length; i++) {
+        html += '<div class="item">';
+        html += '<div><div class="item-title">' + subjectsData[i].name + '</div><div class="item-meta">Subject record</div></div>';
+        html += '<button class="btn-red btn-small" onclick="deleteSubject(\'' + subjectsData[i]._id + '\')">Delete</button>';
+        html += '</div>';
+      }
+
+      list.innerHTML = html;
+    }
+
+    function displayAttendance() {
+      var list = document.getElementById("attendanceList");
+      var html = "";
+
+      if (attendanceData.length === 0) {
+        list.innerHTML = '<div class="empty">No Data Available</div>';
+        return;
+      }
+
+      for (var i = 0; i < attendanceData.length; i++) {
+        var record = attendanceData[i];
+        var badgeClass = record.status === "Good" ? "badge-good" : "badge-low";
+        html += '<div class="item">';
+        html += '<div>';
+        html += '<div class="item-title">' + record.subjectName + '<span class="badge ' + badgeClass + '">' + record.status + '</span></div>';
+        html += '<div class="item-meta">' + record.attended + ' / ' + record.total + ' lectures | ' + record.percentage.toFixed(2) + '%</div>';
+        html += '</div>';
+        html += '</div>';
+      }
+
+      list.innerHTML = html;
+    }
+
+    function displayMarks() {
+      var list = document.getElementById("marksList");
+      var averageBox = document.getElementById("marksAverageBox");
+      var html = "";
+      var totalMarks = 0;
+
+      if (marksData.length === 0) {
+        list.innerHTML = '<div class="empty">No Data Available</div>';
+        averageBox.innerHTML = "Average Marks: 0 | Grade: Fail";
+        return;
+      }
+
+      for (var i = 0; i < marksData.length; i++) {
+        totalMarks += marksData[i].marks;
+        var badgeClass = marksData[i].grade === "Fail" ? "badge-fail" : "badge-neutral";
+        html += '<div class="item">';
+        html += '<div>';
+        html += '<div class="item-title">' + marksData[i].subjectName + '<span class="badge ' + badgeClass + '">Grade ' + marksData[i].grade + '</span></div>';
+        html += '<div class="item-meta">Marks: ' + marksData[i].marks + ' / 100</div>';
+        html += '</div>';
+        html += '</div>';
+      }
+
+      var average = totalMarks / marksData.length;
+      list.innerHTML = html;
+      averageBox.innerHTML = "Average Marks: " + average.toFixed(2) + " | Grade: " + getGrade(average);
+    }
+
+    function displayTopics() {
+      var list = document.getElementById("topicsList");
+      var html = "";
+
+      if (topicsData.length === 0) {
+        list.innerHTML = '<div class="empty">No Data Available</div>';
+        return;
+      }
+
+      for (var i = 0; i < topicsData.length; i++) {
+        var topic = topicsData[i];
+        var topicClass = topic.completed ? "item topic-completed" : "item";
+        var status = topic.completed ? "Completed" : "Pending";
+
+        html += '<div class="' + topicClass + '">';
+        html += '<div>';
+        html += '<div class="item-title">' + topic.title + '</div>';
+        html += '<div class="item-meta">Status: ' + status + '</div>';
+        html += '</div>';
+        html += '<div>';
+
+        if (!topic.completed) {
+          html += '<button class="btn-green btn-small" onclick="completeTopic(\'' + topic._id + '\')">Complete</button> ';
+        }
+
+        html += '<button class="btn-red btn-small" onclick="deleteTopic(\'' + topic._id + '\')">Delete</button>';
+        html += '</div>';
+        html += '</div>';
+      }
+
+      list.innerHTML = html;
+    }
+
+    function updateSummary() {
+      var totalAttendance = 0;
+      var totalMarks = 0;
+      var completedTopics = 0;
+      var averageAttendance = 0;
+      var averageMarks = 0;
+      var topicCompletion = 0;
+
+      for (var i = 0; i < attendanceData.length; i++) {
+        totalAttendance += attendanceData[i].percentage;
+      }
+
+      for (var j = 0; j < marksData.length; j++) {
+        totalMarks += marksData[j].marks;
+      }
+
+      for (var k = 0; k < topicsData.length; k++) {
+        if (topicsData[k].completed) {
+          completedTopics++;
+        }
+      }
+
+      if (attendanceData.length > 0) {
+        averageAttendance = totalAttendance / attendanceData.length;
+      }
+
+      if (marksData.length > 0) {
+        averageMarks = totalMarks / marksData.length;
+      }
+
+      if (topicsData.length > 0) {
+        topicCompletion = (completedTopics / topicsData.length) * 100;
+      }
+
+      document.getElementById("totalStudents").innerHTML = studentsData.length;
+      document.getElementById("totalSubjects").innerHTML = subjectsData.length;
+      document.getElementById("averageAttendance").innerHTML = averageAttendance.toFixed(2) + "%";
+      document.getElementById("averageMarks").innerHTML = averageMarks.toFixed(2);
+      document.getElementById("topicCompletion").innerHTML = topicCompletion.toFixed(2) + "%";
+    }
+
+    async function loadAllData() {
+      try {
+        var studentsResponse = await fetch("/students");
+        var subjectsResponse = await fetch("/subjects");
+        var attendanceResponse = await fetch("/attendance");
+        var marksResponse = await fetch("/marks");
+        var topicsResponse = await fetch("/topics");
+
+        studentsData = await studentsResponse.json();
+        subjectsData = await subjectsResponse.json();
+        attendanceData = await attendanceResponse.json();
+        marksData = await marksResponse.json();
+        topicsData = await topicsResponse.json();
+
+        displayStudents();
+        displaySubjects();
+        displayAttendance();
+        displayMarks();
+        displayTopics();
+        updateSummary();
+      } catch (error) {
+        showMessage("Could not load dashboard data. Please check the backend and MongoDB connection.", "error");
+      }
+    }
+
+    loadAllData();
+  </script>
+</body>
+</html>
